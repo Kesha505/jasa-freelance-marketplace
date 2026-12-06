@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -418,6 +419,24 @@ class OrderDetailScreen extends StatelessWidget {
       }
     }
 
+    if (kDebugMode &&
+        order.status == OrderStatus.delivered &&
+        order.deliveredAt != null) {
+      actions.add(
+        OutlinedButton.icon(
+          onPressed: () => _run(
+            context,
+            () => context
+                .read<OrderProvider>()
+                .debugAdvanceDeliveredByThreeDays(orderId),
+            'Waktu kirim dimajukan 3 hari. Cek auto-selesai dijalankan.',
+          ),
+          icon: const Icon(Icons.fast_forward_outlined, size: 18),
+          label: const Text('Majukan 3 hari'),
+        ),
+      );
+    }
+
     if (actions.isEmpty && hint == null) {
       return const SizedBox.shrink();
     }
@@ -439,8 +458,10 @@ class OrderDetailScreen extends StatelessWidget {
               if (i > 0) const SizedBox(height: 8),
               actions[i],
             ],
-            if (hint != null)
+            if (hint != null) ...<Widget>[
+              if (actions.isNotEmpty) const SizedBox(height: 8),
               Text(hint, style: textTheme.bodySmall, textAlign: TextAlign.center),
+            ],
           ],
         ),
       ),

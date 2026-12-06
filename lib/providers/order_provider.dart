@@ -303,6 +303,36 @@ class OrderProvider extends ChangeNotifier {
     }
   }
 
+  /// Khusus mode debug: memundurkan `deliveredAt` sebanyak 3 hari lalu memuat
+  /// ulang pesanan agar pengecekan auto-selesai langsung terpicu saat demo.
+  Future<String?> debugAdvanceDeliveredByThreeDays(int orderId) async {
+    if (!kDebugMode) {
+      return 'Fitur ini hanya tersedia pada mode debug.';
+    }
+    try {
+      final current = await _db.getOrderById(orderId);
+      if (current == null || !_visibleToViewer(current)) {
+        return 'Pesanan tidak ditemukan.';
+      }
+      if (current.status != OrderStatus.delivered ||
+          current.deliveredAt == null) {
+        return 'Pesanan harus berstatus hasil dikirim.';
+      }
+      await _db.updateOrder(
+        current.copyWith(
+          deliveredAt: current.deliveredAt!.subtract(
+            const Duration(days: BusinessRulesConfig.batasAutoSelesaiHari),
+          ),
+        ),
+      );
+      await loadOrders(showLoading: false);
+      return null;
+    } catch (e) {
+      debugPrint('debugAdvanceDeliveredByThreeDays gagal: $e');
+      return 'Gagal memajukan waktu pengiriman.';
+    }
+  }
+
   /// Menyimpan rating dan ulasan setelah pesanan selesai (sekali per pesanan).
   Future<String?> submitReview(int orderId, int rating, String comment) async {
     if (!BusinessRules.validasiRating(rating)) {

@@ -69,6 +69,21 @@ void main() {
       );
     });
 
+    test('memajukan 3 hari memicu kondisi auto-selesai', () {
+      final sekarang = DateTime(2026, 12, 6, 19);
+      final dimundurkan = sekarang.subtract(
+        const Duration(days: BusinessRulesConfig.batasAutoSelesaiHari),
+      );
+      expect(
+        BusinessRules.apakahSelesaiOtomatis(
+          OrderStatus.delivered,
+          dimundurkan,
+          sekarang,
+        ),
+        isTrue,
+      );
+    });
+
     test('format sisa waktu', () {
       final batas = DateTime(2026, 12, 4, 10);
       expect(
