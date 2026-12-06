@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/app_provider.dart';
 import '../providers/order_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/order_card.dart';
@@ -33,11 +34,14 @@ class OrdersScreen extends StatelessWidget {
       );
     }
     if (provider.isEmpty) {
+      final isFreelancer = context.watch<AppProvider>().isFreelancer;
       return Align(
         alignment: Alignment.topCenter,
         child: StateView.empty(
-          title: 'Belum ada pesanan',
-          message: 'Pesan jasa dari tab Katalog, lalu pesanan muncul di sini.',
+          title: isFreelancer ? 'Belum ada pesanan masuk' : 'Belum ada pesanan',
+          message: isFreelancer
+              ? 'Pesanan dari pembeli untuk jasa Anda akan muncul di sini.'
+              : 'Pesan jasa dari tab Katalog, lalu pesanan muncul di sini.',
           icon: Icons.receipt_long_outlined,
         ),
       );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/service_model.dart';
+import '../providers/app_provider.dart';
 import '../providers/order_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/business_rules.dart';
@@ -35,12 +36,16 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       return;
     }
     final provider = context.read<OrderProvider>();
+    final buyerName = context.read<AppProvider>().userName ?? '';
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
     setState(() => _saving = true);
-    final result =
-        await provider.createOrder(widget.service, _requirementsController.text);
+    final result = await provider.createOrder(
+      widget.service,
+      buyerName,
+      _requirementsController.text,
+    );
     if (!mounted) {
       return;
     }

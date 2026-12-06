@@ -201,10 +201,16 @@ class DatabaseService {
   Future<List<ServiceModel>> getServices({
     String? category,
     String? query,
+    String? freelancerName,
   }) async {
     final db = await database;
     final whereClauses = <String>[];
     final whereArgs = <Object?>[];
+
+    if (freelancerName != null && freelancerName.trim().isNotEmpty) {
+      whereClauses.add('freelancer_name = ? COLLATE NOCASE');
+      whereArgs.add(freelancerName.trim());
+    }
 
     if (category != null && category.isNotEmpty && category != 'Semua') {
       whereClauses.add('category = ?');
@@ -226,6 +232,16 @@ class DatabaseService {
     );
 
     return rows.map(ServiceModel.fromMap).toList();
+  }
+
+  /// Mengambil daftar nama freelancer unik yang ada pada data jasa.
+  Future<List<String>> getFreelancerNames() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT DISTINCT freelancer_name FROM services '
+      'ORDER BY freelancer_name COLLATE NOCASE',
+    );
+    return rows.map((r) => r['freelancer_name'] as String).toList();
   }
 
   /// Mengambil satu jasa berdasarkan [id].

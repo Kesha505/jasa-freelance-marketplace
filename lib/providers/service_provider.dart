@@ -33,6 +33,7 @@ class ServiceProvider extends ChangeNotifier {
   Map<int, List<int>> _ratings = const <int, List<int>>{};
   String _selectedCategory = allCategories;
   String _query = '';
+  String? _owner;
 
   // Mencegah hasil query lama menimpa hasil query yang lebih baru.
   int _requestToken = 0;
@@ -42,6 +43,22 @@ class ServiceProvider extends ChangeNotifier {
   List<ServiceModel> get services => _services;
   String get selectedCategory => _selectedCategory;
   String get query => _query;
+
+  /// Nama freelancer pemilik jasa yang ditampilkan; null berarti semua jasa.
+  String? get owner => _owner;
+
+  /// Mengatur sesi: [owner] membatasi daftar pada jasa milik freelancer itu
+  /// (null untuk katalog pembeli). Filter direset lalu data dimuat ulang.
+  Future<void> configure({String? owner}) {
+    _owner = owner;
+    _selectedCategory = allCategories;
+    _query = '';
+    _services = const <ServiceModel>[];
+    return loadServices();
+  }
+
+  /// Nama freelancer unik yang sudah ada pada data jasa.
+  Future<List<String>> fetchFreelancerNames() => _db.getFreelancerNames();
 
   bool get isLoading => _status == LoadStatus.loading;
   bool get hasError => _status == LoadStatus.error;
@@ -62,7 +79,11 @@ class ServiceProvider extends ChangeNotifier {
 
     try {
       final results = await Future.wait<Object>(<Future<Object>>[
-        _db.getServices(category: _selectedCategory, query: _query),
+        _db.getServices(
+          category: _selectedCategory,
+          query: _query,
+          freelancerName: _owner,
+        ),
         _db.getRatingsGroupedByService(),
       ]);
       if (token != _requestToken) {

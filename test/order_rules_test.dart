@@ -99,4 +99,18 @@ void main() {
       expect(BusinessRules.validasiUlasan('Bagus'), isNull);
     });
   });
+
+  group('Identitas peran', () {
+    test('namaSama mengabaikan huruf besar/kecil dan spasi tepi', () {
+      expect(BusinessRules.namaSama(' Nadia Pratama ', 'nadia pratama'), isTrue);
+      expect(BusinessRules.namaSama('Andi', 'Budi'), isFalse);
+      expect(BusinessRules.namaSama(null, 'Andi'), isFalse);
+    });
+
+    test('validasiNamaPembeli wajib diisi', () {
+      expect(BusinessRules.validasiNamaPembeli(null), isNotNull);
+      expect(BusinessRules.validasiNamaPembeli('   '), isNotNull);
+      expect(BusinessRules.validasiNamaPembeli('Andi Kurniawan'), isNull);
+    });
+  });
 }

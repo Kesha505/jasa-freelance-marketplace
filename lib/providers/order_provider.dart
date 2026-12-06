@@ -6,6 +6,7 @@ import '../models/review_model.dart';
 import '../models/service_model.dart';
 import '../services/business_rules.dart';
 import '../services/database_service.dart';
+import 'app_provider.dart' show UserRole;
 import 'service_provider.dart' show LoadStatus;
 
 /// Hasil pembuatan pesanan: [order] terisi bila berhasil, [error] bila gagal.
@@ -19,9 +20,6 @@ class OrderProvider extends ChangeNotifier {
   OrderProvider({DatabaseService? database})
       : _db = database ?? DatabaseService.instance;
 
-  /// Aplikasi belum memiliki login, jadi semua pesanan atas nama pembeli ini.
-  static const String defaultBuyerName = 'Andi Kurniawan';
-
   static const String _roleBuyer = 'buyer';
   static const String _roleFreelancer = 'freelancer';
 
@@ -32,6 +30,31 @@ class OrderProvider extends ChangeNotifier {
   List<OrderModel> _orders = const <OrderModel>[];
   Map<int, ReviewModel> _reviews = const <int, ReviewModel>{};
   Map<int, List<MessageModel>> _messages = const <int, List<MessageModel>>{};
+
+  UserRole? _viewerRole;
+  String? _viewerName;
+
+  /// Mengatur pengguna aktif. Pembeli hanya melihat pesanannya sendiri,
+  /// freelancer hanya pesanan untuk jasanya. Data lama dibuang lalu dimuat ulang.
+  Future<void> configure({required UserRole? role, required String? name}) {
+    _viewerRole = role;
+    _viewerName = name;
+    _orders = const <OrderModel>[];
+    _reviews = const <int, ReviewModel>{};
+    _messages = const <int, List<MessageModel>>{};
+    return loadOrders();
+  }
+
+  bool _visibleToViewer(OrderModel order) {
+    switch (_viewerRole) {
+      case UserRole.buyer:
+        return BusinessRules.namaSama(order.buyerName, _viewerName);
+      case UserRole.freelancer:
+        return BusinessRules.namaSama(order.freelancerName, _viewerName);
+      case null:
+        return false;
+    }
+  }
 
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -119,7 +142,7 @@ class OrderProvider extends ChangeNotifier {
   }
 
   Future<void> _refreshFromDatabase() async {
-    final orders = await _db.getOrders();
+    final orders = (await _db.getOrders()).where(_visibleToViewer).toList();
     final reviews = <int, ReviewModel>{};
     final messages = <int, List<MessageModel>>{};
     for (final order in orders) {
@@ -151,9 +174,11 @@ class OrderProvider extends ChangeNotifier {
 
   // ---------- Aksi pesanan ----------
 
-  /// Membuat pesanan dari [service]. Dana langsung ditahan (`in_progress`).
+  /// Membuat pesanan dari [service] atas nama [buyerName]. Dana langsung
+  /// ditahan (`in_progress`).
   Future<CreateOrderResult> createOrder(
     ServiceModel service,
+    String buyerName,
     String requirements,
   ) async {
     final id = service.id;
@@ -165,7 +190,7 @@ class OrderProvider extends ChangeNotifier {
         serviceId: id,
         serviceTitle: service.title,
         freelancerName: service.freelancerName,
-        buyerName: defaultBuyerName,
+        buyerName: buyerName.trim(),
         requirements: requirements.trim(),
         basePrice: service.price,
         platformFee: BusinessRules.hitungBiayaPlatform(service.price),
@@ -261,7 +286,7 @@ class OrderProvider extends ChangeNotifier {
     try {
       // Baca ulang dari database agar keputusan memakai status terbaru.
       final current = await _db.getOrderById(orderId);
-      if (current == null) {
+      if (current == null || !_visibleToViewer(current)) {
         return 'Pesanan tidak ditemukan.';
       }
       if (!allowed.contains(current.status)) {
@@ -285,7 +310,7 @@ class OrderProvider extends ChangeNotifier {
     }
     try {
       final order = await _db.getOrderById(orderId);
-      if (order == null) {
+      if (order == null || !_visibleToViewer(order)) {
         return 'Pesanan tidak ditemukan.';
       }
       if (!order.status.isReleased) {

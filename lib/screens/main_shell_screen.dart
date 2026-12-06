@@ -8,7 +8,29 @@ import 'balance_screen.dart';
 import 'catalog_screen.dart';
 import 'orders_screen.dart';
 
-/// Kerangka utama: AppBar dengan toggle peran dan navigasi bawah tiga tab.
+/// Satu tab pada navigasi bawah.
+class _TabSpec {
+  const _TabSpec({
+    required this.title,
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    required this.page,
+    this.reloadsOrders = false,
+  });
+
+  final String title;
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final Widget page;
+
+  /// Muat ulang pesanan (termasuk cek auto-selesai) saat tab dibuka.
+  final bool reloadsOrders;
+}
+
+/// Kerangka utama per peran: AppBar identitas + tombol Ganti peran, dan
+/// navigasi bawah (Pembeli: 2 tab, Freelancer: 3 tab).
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 
@@ -17,31 +39,123 @@ class MainShellScreen extends StatefulWidget {
 }
 
 class _MainShellScreenState extends State<MainShellScreen> {
-  static const List<String> _titles = <String>[
-    'Katalog Jasa',
-    'Pesanan',
-    'Saldo',
-  ];
-
   int _index = 0;
+
+  List<_TabSpec> _tabsFor(UserRole role) {
+    switch (role) {
+      case UserRole.buyer:
+        return const <_TabSpec>[
+          _TabSpec(
+            title: 'Katalog Jasa',
+            label: 'Katalog',
+            icon: Icons.storefront_outlined,
+            activeIcon: Icons.storefront,
+            page: CatalogScreen(),
+          ),
+          _TabSpec(
+            title: 'Pesanan Saya',
+            label: 'Pesanan Saya',
+            icon: Icons.receipt_long_outlined,
+            activeIcon: Icons.receipt_long,
+            page: OrdersScreen(),
+            reloadsOrders: true,
+          ),
+        ];
+      case UserRole.freelancer:
+        return const <_TabSpec>[
+          _TabSpec(
+            title: 'Jasa Saya',
+            label: 'Jasa Saya',
+            icon: Icons.work_outline,
+            activeIcon: Icons.work,
+            page: CatalogScreen(),
+          ),
+          _TabSpec(
+            title: 'Pesanan Masuk',
+            label: 'Pesanan Masuk',
+            icon: Icons.inbox_outlined,
+            activeIcon: Icons.inbox,
+            page: OrdersScreen(),
+            reloadsOrders: true,
+          ),
+          _TabSpec(
+            title: 'Saldo',
+            label: 'Saldo',
+            icon: Icons.account_balance_wallet_outlined,
+            activeIcon: Icons.account_balance_wallet,
+            page: BalanceScreen(),
+            reloadsOrders: true,
+          ),
+        ];
+    }
+  }
+
+  Future<void> _confirmSwitchRole() async {
+    final app = context.read<AppProvider>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ganti peran?'),
+        content: Text(
+          'Anda akan keluar dari peran ${app.role?.label} '
+          '(${app.userName}) dan kembali ke layar "Masuk sebagai".',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Ganti Peran'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await app.signOut();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final role = app.role;
+    if (role == null) {
+      return const SizedBox.shrink();
+    }
+    final tabs = _tabsFor(role);
+    final tab = tabs[_index];
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titles[_index]),
-        actions: const <Widget>[
-          _RoleToggle(),
-          SizedBox(width: 12),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(tab.title),
+            Text(
+              '${role.label}: ${app.userName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 11.5,
+                  ),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Ganti peran',
+            icon: const Icon(Icons.swap_horiz),
+            onPressed: _confirmSwitchRole,
+          ),
+          const SizedBox(width: 4),
         ],
       ),
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[
-          CatalogScreen(),
-          OrdersScreen(),
-          BalanceScreen(),
-        ],
+        children: <Widget>[for (final t in tabs) t.page],
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -51,91 +165,19 @@ class _MainShellScreenState extends State<MainShellScreen> {
           currentIndex: _index,
           onTap: (value) {
             setState(() => _index = value);
-            if (value != 0) {
+            if (tabs[value].reloadsOrders) {
               // Cek auto-selesai setiap kali daftar pesanan atau saldo dibuka.
               context.read<OrderProvider>().loadOrders(showLoading: false);
             }
           },
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(Icons.storefront_outlined),
-              activeIcon: Icon(Icons.storefront),
-              label: 'Katalog',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined),
-              activeIcon: Icon(Icons.receipt_long),
-              label: 'Pesanan',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              activeIcon: Icon(Icons.account_balance_wallet),
-              label: 'Saldo',
-            ),
+          items: <BottomNavigationBarItem>[
+            for (final t in tabs)
+              BottomNavigationBarItem(
+                icon: Icon(t.icon),
+                activeIcon: Icon(t.activeIcon),
+                label: t.label,
+              ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Toggle ringkas dua segmen untuk mengganti peran Pembeli/Freelancer.
-class _RoleToggle extends StatelessWidget {
-  const _RoleToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    final appProvider = context.watch<AppProvider>();
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        border: Border.all(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (final role in UserRole.values)
-            _RoleSegment(
-              label: role.label,
-              selected: appProvider.role == role,
-              onTap: () => appProvider.setRole(role),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RoleSegment extends StatelessWidget {
-  const _RoleSegment({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.accent : AppColors.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTheme.bodyFont,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: selected ? AppColors.surface : AppColors.textPrimary,
-            ),
-          ),
         ),
       ),
     );

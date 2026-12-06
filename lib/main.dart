@@ -23,13 +23,9 @@ class MarketplaceApp extends StatelessWidget {
     return MultiProvider(
       providers: <ChangeNotifierProvider<ChangeNotifier>>[
         ChangeNotifierProvider<AppProvider>(create: (_) => AppProvider()),
-        ChangeNotifierProvider<ServiceProvider>(
-          create: (_) => ServiceProvider()..loadServices(),
-        ),
-        // Memuat pesanan sekaligus menjalankan cek auto-selesai saat app dibuka.
-        ChangeNotifierProvider<OrderProvider>(
-          create: (_) => OrderProvider()..loadOrders(),
-        ),
+        ChangeNotifierProvider<ServiceProvider>(create: (_) => ServiceProvider()),
+        // Data dimuat per pengguna lewat applySession (AuthGate / Masuk sebagai).
+        ChangeNotifierProvider<OrderProvider>(create: (_) => OrderProvider()),
       ],
       child: MaterialApp(
         title: 'Marketplace Jasa Freelance',

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/service_model.dart';
-import '../screens/main_shell_screen.dart';
+import '../screens/auth_gate.dart';
 import '../screens/order_detail_screen.dart';
 import '../screens/order_form_screen.dart';
 import '../screens/rating_form_screen.dart';
@@ -28,7 +28,7 @@ class AppRoutes {
       case home:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const MainShellScreen(),
+          builder: (_) => const AuthGate(),
         );
       case serviceDetail:
         final id = settings.arguments;

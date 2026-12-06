@@ -169,7 +169,7 @@ class OrderDetailScreen extends StatelessWidget {
     OrderModel order,
   ) {
     final textTheme = Theme.of(context).textTheme;
-    final role = context.watch<AppProvider>().role;
+    final app = context.watch<AppProvider>();
     final review = provider.reviewOf(orderId);
     final messages = provider.messagesOf(orderId);
     final persen = BusinessRulesConfig.biayaPlatformPersen;
@@ -288,7 +288,16 @@ class OrderDetailScreen extends StatelessWidget {
             ],
           ),
         ),
-        _buildActionBar(context, order, role, hasReview: review != null),
+        _buildActionBar(
+          context,
+          order,
+          // Aksi hanya untuk pihak yang benar-benar terlibat pada pesanan ini.
+          asFreelancer: app.isFreelancer &&
+              BusinessRules.namaSama(order.freelancerName, app.userName),
+          asBuyer: app.isBuyer &&
+              BusinessRules.namaSama(order.buyerName, app.userName),
+          hasReview: review != null,
+        ),
       ],
     );
   }
@@ -346,15 +355,16 @@ class OrderDetailScreen extends StatelessWidget {
 
   Widget _buildActionBar(
     BuildContext context,
-    OrderModel order,
-    UserRole role, {
+    OrderModel order, {
+    required bool asFreelancer,
+    required bool asBuyer,
     required bool hasReview,
   }) {
     final textTheme = Theme.of(context).textTheme;
     final actions = <Widget>[];
     String? hint;
 
-    if (role == UserRole.freelancer) {
+    if (asFreelancer) {
       switch (order.status) {
         case OrderStatus.inProgress:
         case OrderStatus.revisionRequested:
@@ -374,7 +384,7 @@ class OrderDetailScreen extends StatelessWidget {
         case OrderStatus.autoCompleted:
           hint = 'Pesanan selesai. Dana sudah masuk ke saldo Anda.';
       }
-    } else {
+    } else if (asBuyer) {
       switch (order.status) {
         case OrderStatus.inProgress:
           hint = 'Freelancer sedang mengerjakan pesanan Anda.';

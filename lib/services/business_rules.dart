@@ -220,6 +220,24 @@ class BusinessRules {
     return null;
   }
 
+  // ==================== IDENTITAS PERAN ====================
+
+  /// Membandingkan dua nama tanpa memedulikan huruf besar/kecil dan spasi tepi.
+  static bool namaSama(String? a, String? b) {
+    if (a == null || b == null) {
+      return false;
+    }
+    return a.trim().toLowerCase() == b.trim().toLowerCase();
+  }
+
+  /// Nama pembeli wajib diisi pada layar "Masuk sebagai".
+  static String? validasiNamaPembeli(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Nama pembeli wajib diisi.';
+    }
+    return null;
+  }
+
   // ==================== VALIDASI FORM PESANAN ====================
 
   /// Panjang minimal catatan kebutuhan pembeli.

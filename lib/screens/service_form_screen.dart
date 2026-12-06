@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/service_model.dart';
+import '../providers/app_provider.dart';
 import '../providers/service_provider.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
@@ -34,9 +35,11 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   void initState() {
     super.initState();
     final s = widget.service;
+    final activeFreelancer = context.read<AppProvider>().userName ?? '';
     _titleController = TextEditingController(text: s?.title ?? '');
-    _freelancerController =
-        TextEditingController(text: s?.freelancerName ?? '');
+    _freelancerController = TextEditingController(
+      text: s?.freelancerName ?? activeFreelancer,
+    );
     _priceController = TextEditingController(text: s?.price.toString() ?? '');
     _daysController =
         TextEditingController(text: s?.estimatedDays.toString() ?? '');
@@ -131,6 +134,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _freelancerController,
+                readOnly: context.read<AppProvider>().isFreelancer,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(labelText: 'Nama freelancer'),
