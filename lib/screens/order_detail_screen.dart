@@ -242,6 +242,18 @@ class OrderDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildDeliverySection(context, order),
               ],
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).pushNamed<void>(
+                    AppRoutes.orderChat,
+                    arguments: orderId,
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: const Text('Buka Chat'),
+                ),
+              ),
               if (messages.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 20),
                 Text('RIWAYAT AKTIVITAS', style: AppTheme.sectionLabelStyle),

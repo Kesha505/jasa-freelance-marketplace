@@ -279,6 +279,14 @@ class BusinessRules {
     return null;
   }
 
+  /// Pesan chat tidak boleh kosong.
+  static String? validasiPesanChat(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Pesan tidak boleh kosong.';
+    }
+    return null;
+  }
+
   // ==================== SALDO & ESCROW ====================
 
   /// Saldo tersedia freelancer: jumlah penerimaan 90% dari pesanan yang

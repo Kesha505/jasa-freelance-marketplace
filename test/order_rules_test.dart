@@ -113,6 +113,12 @@ void main() {
       expect(BusinessRules.validasiUlasan(''), isNotNull);
       expect(BusinessRules.validasiUlasan('Bagus'), isNull);
     });
+
+    test('pesan chat tidak boleh kosong', () {
+      expect(BusinessRules.validasiPesanChat(null), isNotNull);
+      expect(BusinessRules.validasiPesanChat('   '), isNotNull);
+      expect(BusinessRules.validasiPesanChat('Halo, apakah sudah mulai?'), isNull);
+    });
   });
 
   group('Identitas peran', () {

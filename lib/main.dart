@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/app_provider.dart';
+import 'providers/chat_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/service_provider.dart';
 import 'routes/app_routes.dart';
@@ -26,6 +27,7 @@ class MarketplaceApp extends StatelessWidget {
         ChangeNotifierProvider<ServiceProvider>(create: (_) => ServiceProvider()),
         // Data dimuat per pengguna lewat applySession (AuthGate / Masuk sebagai).
         ChangeNotifierProvider<OrderProvider>(create: (_) => OrderProvider()),
+        ChangeNotifierProvider<ChatProvider>(create: (_) => ChatProvider()),
       ],
       child: MaterialApp(
         title: 'Marketplace Jasa Freelance',

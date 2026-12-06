@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/service_model.dart';
 import '../screens/auth_gate.dart';
+import '../screens/chat_screen.dart';
 import '../screens/order_detail_screen.dart';
 import '../screens/order_form_screen.dart';
 import '../screens/rating_form_screen.dart';
@@ -17,6 +18,7 @@ class AppRoutes {
   static const String serviceForm = '/service/form';
   static const String orderForm = '/order/form';
   static const String orderDetail = '/order/detail';
+  static const String orderChat = '/order/chat';
   static const String ratingForm = '/order/rating';
 
   /// Dipasang ke `MaterialApp.onGenerateRoute`.
@@ -63,6 +65,15 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => OrderDetailScreen(orderId: id),
+        );
+      case orderChat:
+        final id = settings.arguments;
+        if (id is! int) {
+          return _errorRoute(settings, 'ID pesanan tidak valid.');
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ChatScreen(orderId: id),
         );
       case ratingForm:
         final id = settings.arguments;
