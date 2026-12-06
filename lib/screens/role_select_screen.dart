@@ -2,13 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
-import '../providers/service_provider.dart';
 import '../providers/session.dart';
+import '../services/auth_rules.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
-import '../widgets/state_view.dart';
 
-/// Layar "Masuk sebagai": memilih peran Pembeli atau Freelancer beserta nama.
+/// Layar masuk: memilih peran Pembeli atau Freelancer.
 class RoleSelectScreen extends StatefulWidget {
   const RoleSelectScreen({super.key});
 
@@ -17,85 +16,46 @@ class RoleSelectScreen extends StatefulWidget {
 }
 
 class _RoleSelectScreenState extends State<RoleSelectScreen> {
-  static const String _newNameKey = '__nama_baru__';
-
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   UserRole _role = UserRole.buyer;
-  List<String> _freelancerNames = const <String>[];
   String? _selectedFreelancer;
-  bool _loadingNames = true;
-  bool _namesError = false;
+  bool _freelancerMissing = false;
+  bool _obscurePassword = true;
   bool _submitting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadNames();
-  }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadNames() async {
-    setState(() {
-      _loadingNames = true;
-      _namesError = false;
-    });
-    try {
-      final names = await context.read<ServiceProvider>().fetchFreelancerNames();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _freelancerNames = names;
-        _loadingNames = false;
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _namesError = true;
-        _loadingNames = false;
-      });
+  void _selectRole(UserRole role) {
+    if (_role == role) {
+      return;
     }
+    setState(() {
+      _role = role;
+      _freelancerMissing = false;
+    });
+    _formKey.currentState?.reset();
   }
 
-  bool get _usingExistingFreelancer =>
-      _role == UserRole.freelancer &&
-      _selectedFreelancer != null &&
-      _selectedFreelancer != _newNameKey;
-
-  bool get _showNameField =>
-      _role == UserRole.buyer ||
-      _freelancerNames.isEmpty ||
-      _selectedFreelancer == _newNameKey;
-
   Future<void> _submit() async {
-    if (_role == UserRole.freelancer &&
-        _freelancerNames.isNotEmpty &&
-        _selectedFreelancer == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Pilih nama freelancer atau pilih "Nama baru".'),
-          ),
-        );
-      return;
-    }
-    if (!_formKey.currentState!.validate()) {
+    final isFreelancer = _role == UserRole.freelancer;
+    final missingName = isFreelancer && _selectedFreelancer == null;
+    setState(() => _freelancerMissing = missingName);
+
+    final formValid = _formKey.currentState!.validate();
+    if (missingName || !formValid) {
       return;
     }
 
-    final name = _usingExistingFreelancer
-        ? _selectedFreelancer!
-        : _nameController.text.trim();
+    final name =
+        isFreelancer ? _selectedFreelancer! : _nameController.text.trim();
     final app = context.read<AppProvider>();
 
     setState(() => _submitting = true);
@@ -119,37 +79,43 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: <Widget>[
-                  Text('MARKETPLACE JASA FREELANCER',
-                      style: AppTheme.sectionLabelStyle),
+                  Text('FREELANCER ID', style: AppTheme.sectionLabelStyle),
                   const SizedBox(height: 8),
-                  Text('Masuk sebagai', style: textTheme.displaySmall),
+                  Text('Masuk ke Freelancer ID', style: textTheme.displaySmall),
                   const SizedBox(height: 6),
                   Text(
-                    'Pilih peran Anda. Tidak perlu password; nama hanya '
-                    'dipakai untuk memisahkan pesanan dan jasa.',
+                    'Platform pemesanan jasa freelance dengan dana aman, '
+                    'ditahan hingga pekerjaan disetujui.',
                     style: textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 24),
                   _RoleOption(
                     title: 'Pembeli',
-                    subtitle: 'Cari jasa, pesan, setujui hasil, beri rating.',
+                    subtitle:
+                        'Temukan jasa, pesan, setujui hasil, dan beri ulasan.',
                     icon: Icons.shopping_bag_outlined,
                     selected: isBuyer,
-                    onTap: () => setState(() => _role = UserRole.buyer),
+                    onTap: () => _selectRole(UserRole.buyer),
                   ),
                   const SizedBox(height: 10),
                   _RoleOption(
                     title: 'Freelancer',
-                    subtitle: 'Kelola jasa, terima pesanan, kirim hasil, lihat saldo.',
+                    subtitle:
+                        'Kelola layanan, terima pesanan, kirim hasil, dan '
+                        'pantau saldo.',
                     icon: Icons.work_outline,
                     selected: !isBuyer,
-                    onTap: () => setState(() => _role = UserRole.freelancer),
+                    onTap: () => _selectRole(UserRole.freelancer),
                   ),
                   const SizedBox(height: 24),
                   if (isBuyer)
-                    _buildNameField(
-                      label: 'Nama Anda',
-                      hint: 'Contoh: Andi Kurniawan',
+                    TextFormField(
+                      controller: _nameController,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama lengkap',
+                      ),
                       validator: BusinessRules.validasiNamaPembeli,
                     )
                   else
@@ -168,63 +134,70 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
     );
   }
 
-  Widget _buildNameField({
-    required String label,
-    required String hint,
-    required FormFieldValidator<String> validator,
-  }) {
-    return TextFormField(
-      controller: _nameController,
-      textCapitalization: TextCapitalization.words,
-      textInputAction: TextInputAction.done,
-      decoration: InputDecoration(labelText: label, hintText: hint),
-      validator: validator,
-    );
-  }
-
   List<Widget> _buildFreelancerSection() {
-    if (_loadingNames) {
-      return <Widget>[StateView.loading(title: 'Memuat nama freelancer')];
-    }
-    if (_namesError) {
-      return <Widget>[
-        StateView.error(
-          message: 'Daftar freelancer tidak dapat dimuat.',
-          onRetry: _loadNames,
-        ),
-      ];
-    }
-
     return <Widget>[
-      if (_freelancerNames.isNotEmpty) ...<Widget>[
-        Text('PILIH FREELANCER', style: AppTheme.sectionLabelStyle),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            for (final name in _freelancerNames)
-              _NameChip(
-                label: name,
-                selected: _selectedFreelancer == name,
-                onSelected: () => setState(() => _selectedFreelancer = name),
-              ),
+      Text('PILIH FREELANCER', style: AppTheme.sectionLabelStyle),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final name in AuthRules.daftarFreelancer)
             _NameChip(
-              label: '+ Nama baru',
-              selected: _selectedFreelancer == _newNameKey,
-              onSelected: () =>
-                  setState(() => _selectedFreelancer = _newNameKey),
+              label: name,
+              selected: _selectedFreelancer == name,
+              onSelected: () => setState(() {
+                _selectedFreelancer = name;
+                _freelancerMissing = false;
+              }),
             ),
-          ],
+        ],
+      ),
+      if (_freelancerMissing)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'Pilih nama freelancer',
+            style: TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 12,
+              color: AppColors.warning,
+            ),
+          ),
         ),
-        const SizedBox(height: 16),
-      ],
-      if (_showNameField)
-        _buildNameField(
-          label: 'Nama freelancer baru',
-          hint: 'Contoh: Dewi Lestari',
-          validator: BusinessRules.validasiNamaFreelancer,
+      const SizedBox(height: 16),
+      TextFormField(
+        controller: _passwordController,
+        obscureText: _obscurePassword,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => _submitting ? null : _submit(),
+        decoration: InputDecoration(
+          labelText: 'Kata sandi',
+          suffixIcon: IconButton(
+            tooltip: _obscurePassword
+                ? 'Tampilkan kata sandi'
+                : 'Sembunyikan kata sandi',
+            icon: Icon(
+              _obscurePassword
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              size: 20,
+            ),
+            onPressed: () =>
+                setState(() => _obscurePassword = !_obscurePassword),
+          ),
         ),
+        validator: (value) {
+          if (value == null || value.isEmpty) {
+            return 'Kata sandi wajib diisi';
+          }
+          if (_selectedFreelancer != null &&
+              !AuthRules.verifikasiPassword(_selectedFreelancer!, value)) {
+            return 'Kata sandi tidak sesuai';
+          }
+          return null;
+        },
+      ),
     ];
   }
 }

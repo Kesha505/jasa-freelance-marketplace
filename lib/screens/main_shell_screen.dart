@@ -90,15 +90,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
   }
 
-  Future<void> _confirmSwitchRole() async {
+  Future<void> _confirmSignOut() async {
     final app = context.read<AppProvider>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Ganti peran?'),
+        title: const Text('Keluar?'),
         content: Text(
-          'Anda akan keluar dari peran ${app.role?.label} '
-          '(${app.userName}) dan kembali ke layar "Masuk sebagai".',
+          'Anda akan keluar dari akun ${app.role?.label} (${app.userName}) '
+          'dan kembali ke layar masuk.',
         ),
         actions: <Widget>[
           TextButton(
@@ -107,7 +107,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Ganti Peran'),
+            child: const Text('Keluar'),
           ),
         ],
       ),
@@ -146,9 +146,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Ganti peran',
-            icon: const Icon(Icons.swap_horiz),
-            onPressed: _confirmSwitchRole,
+            tooltip: 'Keluar',
+            icon: const Icon(Icons.logout),
+            onPressed: _confirmSignOut,
           ),
           const SizedBox(width: 4),
         ],

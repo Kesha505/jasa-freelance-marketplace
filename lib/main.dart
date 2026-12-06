@@ -30,7 +30,7 @@ class MarketplaceApp extends StatelessWidget {
         ChangeNotifierProvider<ChatProvider>(create: (_) => ChatProvider()),
       ],
       child: MaterialApp(
-        title: 'Marketplace Jasa Freelance',
+        title: 'Freelancer ID',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         initialRoute: AppRoutes.home,

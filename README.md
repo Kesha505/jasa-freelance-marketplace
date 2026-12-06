@@ -1,6 +1,6 @@
-# Marketplace Jasa Freelance
+# Freelancer ID
 
-Aplikasi mobile Android berbasis Flutter untuk memesan jasa freelance dengan mekanisme *escrow* lokal, manajemen revisi, *auto-complete* 3 hari, perhitungan saldo freelancer, rating dan ulasan, serta chat sederhana per pesanan.
+**Marketplace Jasa Freelance** — aplikasi mobile Android berbasis Flutter untuk memesan jasa freelance dengan mekanisme *escrow* lokal, manajemen revisi, *auto-complete* 3 hari, perhitungan saldo freelancer, rating dan ulasan, serta chat sederhana per pesanan.
 
 **Identitas Pengembang**
 - **Nama:** Dewa Gede Dhalem Keshananda
