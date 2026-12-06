@@ -219,5 +219,134 @@ class BusinessRules {
     }
     return null;
   }
+
+  // ==================== VALIDASI FORM PESANAN ====================
+
+  /// Panjang minimal catatan kebutuhan pembeli.
+  static const int panjangMinimumKebutuhan = 10;
+
+  /// Catatan kebutuhan pesanan wajib diisi dan cukup jelas.
+  static String? validasiCatatanKebutuhan(String? nilai) {
+    final teks = nilai?.trim() ?? '';
+    if (teks.isEmpty) {
+      return 'Catatan kebutuhan wajib diisi.';
+    }
+    if (teks.length < panjangMinimumKebutuhan) {
+      return 'Jelaskan kebutuhan minimal $panjangMinimumKebutuhan karakter.';
+    }
+    return null;
+  }
+
+  /// Catatan atau tautan hasil wajib diisi saat freelancer mengirim hasil.
+  static String? validasiCatatanPengiriman(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Catatan atau tautan hasil wajib diisi.';
+    }
+    return null;
+  }
+
+  /// Catatan revisi wajib diisi saat pembeli meminta revisi.
+  static String? validasiCatatanRevisi(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Catatan revisi wajib diisi.';
+    }
+    return null;
+  }
+
+  /// Ulasan wajib diisi pada form rating.
+  static String? validasiUlasan(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Ulasan wajib diisi.';
+    }
+    return null;
+  }
+
+  // ==================== SALDO & ESCROW ====================
+
+  /// Saldo tersedia freelancer: jumlah penerimaan 90% dari pesanan yang
+  /// dananya sudah dilepas (selesai atau selesai otomatis).
+  static int hitungSaldoTersedia(Iterable<OrderModel> pesanan) {
+    var total = 0;
+    for (final p in pesanan) {
+      if (p.status.isReleased) {
+        total += p.freelancerEarning;
+      }
+    }
+    return total;
+  }
+
+  /// Dana ditahan (escrow): harga dasar pesanan yang belum dilepas.
+  static int hitungDanaDitahan(Iterable<OrderModel> pesanan) {
+    var total = 0;
+    for (final p in pesanan) {
+      if (!p.status.isReleased) {
+        total += p.basePrice;
+      }
+    }
+    return total;
+  }
+
+  /// Total biaya platform dari pesanan yang dananya sudah dilepas.
+  static int hitungTotalBiayaPlatform(Iterable<OrderModel> pesanan) {
+    var total = 0;
+    for (final p in pesanan) {
+      if (p.status.isReleased) {
+        total += p.platformFee;
+      }
+    }
+    return total;
+  }
+
+  // ==================== REVISI & AUTO-SELESAI ====================
+
+  /// Biaya tambahan yang timbul bila pembeli meminta revisi berikutnya.
+  static int hitungBiayaRevisiBerikutnya(int jumlahRevisiSaatIni) {
+    return hitungBiayaRevisi(jumlahRevisiSaatIni + 1) -
+        hitungBiayaRevisi(jumlahRevisiSaatIni);
+  }
+
+  /// Pesan peringatan/info biaya untuk revisi ke-[nomorRevisi].
+  static String pesanBiayaRevisi(int nomorRevisi) {
+    final biaya = hitungBiayaRevisi(nomorRevisi) -
+        hitungBiayaRevisi(nomorRevisi - 1);
+    if (biaya > 0) {
+      return 'Revisi ke-$nomorRevisi dikenakan biaya tambahan '
+          '${formatRupiah(biaya)}, ditagihkan terpisah dari harga jasa.';
+    }
+    return 'Revisi ke-$nomorRevisi gratis '
+        '(gratis sampai revisi ke-${BusinessRulesConfig.revisiGratis}; '
+        'mulai revisi ke-${BusinessRulesConfig.revisiGratis + 1} dikenakan '
+        '${formatRupiah(BusinessRulesConfig.biayaPerRevisi)}).';
+  }
+
+  /// Batas waktu pembeli merespons sebelum pesanan selesai otomatis.
+  static DateTime hitungBatasAutoSelesai(DateTime deliveredAt) {
+    return deliveredAt.add(
+      const Duration(days: BusinessRulesConfig.batasAutoSelesaiHari),
+    );
+  }
+
+  /// Teks sisa waktu menuju [batas], mis. `sisa 2 hari 3 jam`.
+  static String formatSisaWaktu(DateTime batas, DateTime sekarang) {
+    final sisa = batas.difference(sekarang);
+    if (sisa.inMinutes <= 0) {
+      return 'waktu habis';
+    }
+    final hari = sisa.inDays;
+    final jam = sisa.inHours % 24;
+    final menit = sisa.inMinutes % 60;
+    if (hari > 0) {
+      return 'sisa $hari hari $jam jam';
+    }
+    if (jam > 0) {
+      return 'sisa $jam jam $menit menit';
+    }
+    return 'sisa $menit menit';
+  }
+
+  /// Memformat tanggal dan jam, mis. `6 Des 2026, 19.25`.
+  static String formatTanggalWaktu(DateTime waktu) {
+    return DateFormat('d MMM yyyy, HH.mm', 'id_ID').format(waktu);
+  }
 }
 

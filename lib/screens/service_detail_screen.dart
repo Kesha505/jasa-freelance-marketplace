@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/review_model.dart';
 import '../providers/app_provider.dart';
 import '../providers/service_provider.dart';
+import '../routes/app_routes.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
 import '../widgets/receipt_card.dart';
@@ -174,17 +175,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
             child: isBuyer
                 ? FilledButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Fitur pemesanan akan tersedia di tahap berikutnya.',
-                            ),
-                          ),
-                        );
-                    },
+                    onPressed: () => Navigator.of(context).pushNamed<void>(
+                      AppRoutes.orderForm,
+                      arguments: service,
+                    ),
                     child: const Text('Pesan Jasa'),
                   )
                 : Text(

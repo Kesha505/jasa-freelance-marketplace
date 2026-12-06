@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
+import '../providers/order_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/state_view.dart';
+import 'balance_screen.dart';
 import 'catalog_screen.dart';
+import 'orders_screen.dart';
 
 /// Kerangka utama: AppBar dengan toggle peran dan navigasi bawah tiga tab.
 class MainShellScreen extends StatefulWidget {
@@ -35,18 +37,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
       ),
       body: IndexedStack(
         index: _index,
-        children: <Widget>[
-          const CatalogScreen(),
-          _PlaceholderTab(
-            title: 'Pesanan segera hadir',
-            message: 'Daftar pesanan dan alur escrow dibuat di Tahap 3B.',
-            icon: Icons.receipt_long_outlined,
-          ),
-          _PlaceholderTab(
-            title: 'Saldo segera hadir',
-            message: 'Saldo freelancer dan riwayat dana dibuat di tahap berikutnya.',
-            icon: Icons.account_balance_wallet_outlined,
-          ),
+        children: const <Widget>[
+          CatalogScreen(),
+          OrdersScreen(),
+          BalanceScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -55,7 +49,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _index,
-          onTap: (value) => setState(() => _index = value),
+          onTap: (value) {
+            setState(() => _index = value);
+            if (value != 0) {
+              // Cek auto-selesai setiap kali daftar pesanan atau saldo dibuka.
+              context.read<OrderProvider>().loadOrders(showLoading: false);
+            }
+          },
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Icon(Icons.storefront_outlined),
@@ -75,26 +75,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({
-    required this.title,
-    required this.message,
-    required this.icon,
-  });
-
-  final String title;
-  final String message;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: StateView.empty(title: title, message: message, icon: icon),
     );
   }
 }

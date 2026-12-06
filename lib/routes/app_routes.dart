@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/service_model.dart';
 import '../screens/main_shell_screen.dart';
+import '../screens/order_detail_screen.dart';
+import '../screens/order_form_screen.dart';
+import '../screens/rating_form_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/service_form_screen.dart';
 
@@ -12,6 +15,9 @@ class AppRoutes {
   static const String home = '/';
   static const String serviceDetail = '/service/detail';
   static const String serviceForm = '/service/form';
+  static const String orderForm = '/order/form';
+  static const String orderDetail = '/order/detail';
+  static const String ratingForm = '/order/rating';
 
   /// Dipasang ke `MaterialApp.onGenerateRoute`.
   ///
@@ -39,6 +45,33 @@ class AppRoutes {
           settings: settings,
           builder: (_) =>
               ServiceFormScreen(service: args is ServiceModel ? args : null),
+        );
+      case orderForm:
+        final service = settings.arguments;
+        if (service is! ServiceModel) {
+          return _errorRoute(settings, 'Jasa tidak valid.');
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => OrderFormScreen(service: service),
+        );
+      case orderDetail:
+        final id = settings.arguments;
+        if (id is! int) {
+          return _errorRoute(settings, 'ID pesanan tidak valid.');
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => OrderDetailScreen(orderId: id),
+        );
+      case ratingForm:
+        final id = settings.arguments;
+        if (id is! int) {
+          return _errorRoute(settings, 'ID pesanan tidak valid.');
+        }
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (_) => RatingFormScreen(orderId: id),
         );
     }
     return _errorRoute(settings, 'Halaman tidak ditemukan.');

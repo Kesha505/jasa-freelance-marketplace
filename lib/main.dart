@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/app_provider.dart';
+import 'providers/order_provider.dart';
 import 'providers/service_provider.dart';
 import 'routes/app_routes.dart';
 import 'theme/app_theme.dart';
@@ -24,6 +25,10 @@ class MarketplaceApp extends StatelessWidget {
         ChangeNotifierProvider<AppProvider>(create: (_) => AppProvider()),
         ChangeNotifierProvider<ServiceProvider>(
           create: (_) => ServiceProvider()..loadServices(),
+        ),
+        // Memuat pesanan sekaligus menjalankan cek auto-selesai saat app dibuka.
+        ChangeNotifierProvider<OrderProvider>(
+          create: (_) => OrderProvider()..loadOrders(),
         ),
       ],
       child: MaterialApp(
