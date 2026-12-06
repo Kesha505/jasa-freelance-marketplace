@@ -1,5 +1,7 @@
-﻿import 'package:intl/intl.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../services/business_rules.dart';
 
 /// Palet warna desain "kertas dan tinta" tanpa warna ungu/biru maupun gradasi.
 class AppColors {
@@ -37,13 +39,11 @@ class AppTheme {
   static const double radiusSmall = 6.0;
   static const double radiusMedium = 8.0;
 
-  static final NumberFormat _rupiahNumberFormat = NumberFormat('#,##0', 'id_ID');
   static final NumberFormat _ratingFormat = NumberFormat('0.0', 'id_ID');
 
   /// Memformat bilangan bulat menjadi format Rupiah tanpa spasi, mis. `Rp500.000`.
   static String formatRupiah(int amount) {
-    final prefix = amount < 0 ? '-Rp' : 'Rp';
-    return '$prefix${_rupiahNumberFormat.format(amount.abs())}';
+    return BusinessRules.formatRupiah(amount);
   }
 
   /// Memformat angka rating menjadi 1 desimal dengan koma, mis. `4,3`.

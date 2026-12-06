@@ -1,4 +1,4 @@
-﻿import 'package:intl/intl.dart';
+import 'package:intl/intl.dart';
 
 import '../models/order_model.dart';
 
@@ -139,6 +139,85 @@ class BusinessRules {
   static String formatRating(double nilai) {
     final dibulatkan = (nilai * 10).round() / 10.0;
     return _ratingFormatter.format(dibulatkan);
+  }
+
+  // ==================== FORMAT TAMPILAN ====================
+
+  static final NumberFormat _rupiahFormatter = NumberFormat('#,##0', 'id_ID');
+
+  /// Memformat bilangan bulat menjadi Rupiah tanpa spasi, mis. `Rp500.000`.
+  static String formatRupiah(int jumlah) {
+    final awalan = jumlah < 0 ? '-Rp' : 'Rp';
+    return '$awalan${_rupiahFormatter.format(jumlah.abs())}';
+  }
+
+  /// Memformat estimasi pengerjaan, mis. `3 hari`.
+  static String formatEstimasiHari(int hari) => '$hari hari';
+
+  /// Memformat tanggal Indonesia singkat, mis. `6 Des 2026`.
+  ///
+  /// Membutuhkan `initializeDateFormatting('id_ID')` dipanggil saat startup.
+  static String formatTanggal(DateTime tanggal) {
+    return DateFormat('d MMM yyyy', 'id_ID').format(tanggal);
+  }
+
+  /// Ringkasan rating untuk kartu jasa, mis. `4,3 (3 ulasan)`.
+  static String ringkasRating(List<int> daftarRating) {
+    if (daftarRating.isEmpty) {
+      return 'Belum ada ulasan';
+    }
+    final rataRata = hitungRataRataRating(daftarRating);
+    return '${formatRating(rataRata)} (${daftarRating.length} ulasan)';
+  }
+
+  // ==================== VALIDASI FORM JASA ====================
+
+  /// Mengembalikan pesan error bila [nilai] kosong, atau `null` bila valid.
+  static String? validasiJudul(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Judul jasa wajib diisi.';
+    }
+    return null;
+  }
+
+  /// Harga wajib berupa bilangan bulat lebih dari 0.
+  static String? validasiHarga(String? nilai) {
+    final teks = nilai?.trim() ?? '';
+    if (teks.isEmpty) {
+      return 'Harga wajib diisi.';
+    }
+    final angka = int.tryParse(teks);
+    if (angka == null) {
+      return 'Harga harus berupa angka bulat.';
+    }
+    if (angka <= 0) {
+      return 'Harga harus lebih dari Rp0.';
+    }
+    return null;
+  }
+
+  /// Estimasi pengerjaan wajib berupa bilangan bulat minimal 1 hari.
+  static String? validasiEstimasiHari(String? nilai) {
+    final teks = nilai?.trim() ?? '';
+    if (teks.isEmpty) {
+      return 'Estimasi hari wajib diisi.';
+    }
+    final angka = int.tryParse(teks);
+    if (angka == null) {
+      return 'Estimasi hari harus berupa angka bulat.';
+    }
+    if (angka < 1) {
+      return 'Estimasi minimal 1 hari.';
+    }
+    return null;
+  }
+
+  /// Nama freelancer wajib diisi.
+  static String? validasiNamaFreelancer(String? nilai) {
+    if (nilai == null || nilai.trim().isEmpty) {
+      return 'Nama freelancer wajib diisi.';
+    }
+    return null;
   }
 }
 

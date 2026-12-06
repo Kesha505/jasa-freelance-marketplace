@@ -1,4 +1,4 @@
-﻿/// Model rating (1â€“5) dan ulasan pembeli terhadap jasa yang telah selesai.
+/// Model rating (1â€“5) dan ulasan pembeli terhadap jasa yang telah selesai.
 class ReviewModel {
   const ReviewModel({
     this.id,

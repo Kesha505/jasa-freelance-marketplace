@@ -1,4 +1,4 @@
-﻿/// Kategori jasa yang tersedia di marketplace.
+/// Kategori jasa yang tersedia di marketplace.
 class ServiceCategory {
   ServiceCategory._();
 

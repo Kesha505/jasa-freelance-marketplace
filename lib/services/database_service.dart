@@ -1,4 +1,4 @@
-﻿import 'package:path/path.dart' as path;
+import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/message_model.dart';

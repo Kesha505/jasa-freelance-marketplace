@@ -1,4 +1,4 @@
-﻿/// Status siklus hidup pesanan jasa dengan mekanisme escrow.
+/// Status siklus hidup pesanan jasa dengan mekanisme escrow.
 enum OrderStatus {
   inProgress('in_progress', 'Sedang Dikerjakan'),
   delivered('delivered', 'Hasil Dikirim'),

@@ -1,4 +1,4 @@
-﻿/// Model pesan chat sederhana antara pembeli dan freelancer pada satu pesanan.
+/// Model pesan chat sederhana antara pembeli dan freelancer pada satu pesanan.
 class MessageModel {
   const MessageModel({
     this.id,
