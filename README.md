@@ -132,11 +132,9 @@ Berkas APK hasil build berada di `build/app/outputs/flutter-apk/app-release.apk`
 
 ## Screenshots
 
-Simpan tangkapan layar aplikasi pada folder `screenshots/`:
-
-| Layar | Berkas Placeholder |
+| Layar | Berkas |
 | --- | --- |
-| Layar Masuk sebagai & Katalog Jasa | `screenshots/01_katalog_jasa.png` |
-| Detail Jasa & Form Pesan | `screenshots/02_detail_dan_pesan.png` |
-| Detail Pesanan, Revisi, & Chat | `screenshots/03_detail_pesanan_dan_chat.png` |
-| Tab Saldo Freelancer & Riwayat Transaksi | `screenshots/04_saldo_freelancer.png` |
+| Layar Masuk sebagai & Katalog Jasa | ![Layar Masuk sebagai](screenshots/01_katalog_jasa.png) |
+| Detail Jasa & Form Pesan | ![Detail Jasa & Form Pesan](screenshots/02_detail_dan_pesan.png) |
+| Detail Pesanan, Revisi, & Chat | ![Detail Pesanan & Revisi](screenshots/03_detail_pesanan_dan_chat.png) ![Buka Chat & Riwayat Aktivitas](screenshots/03b_riwayat_dan_chat.png) |
+| Tab Saldo Freelancer & Riwayat Transaksi | ![Tab Saldo Freelancer & Riwayat Transaksi](screenshots/04_saldo_freelancer.png) |
