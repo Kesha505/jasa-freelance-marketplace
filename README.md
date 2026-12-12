@@ -134,7 +134,7 @@ Berkas APK hasil build berada di `build/app/outputs/flutter-apk/app-release.apk`
 
 | Layar | Berkas |
 | --- | --- |
-| Layar Masuk sebagai & Katalog Jasa | ![Layar Masuk sebagai](screenshots/01_katalog_jasa.png?v=2) |
+| Layar Masuk sebagai & Katalog Jasa | ![Layar Masuk sebagai](screenshots/01_katalog_jasa.png?v=2) ![Katalog Jasa](screenshots/01b_katalog_jasa.png) |
 | Detail Jasa & Form Pesan | ![Detail Jasa & Form Pesan](screenshots/02_detail_dan_pesan.png?v=2) |
 | Detail Pesanan, Revisi, & Chat | ![Detail Pesanan & Revisi](screenshots/03_detail_pesanan_dan_chat.png?v=2) ![Buka Chat & Riwayat Aktivitas](screenshots/03b_riwayat_dan_chat.png?v=2) |
 | Tab Saldo Freelancer & Riwayat Transaksi | ![Tab Saldo Freelancer & Riwayat Transaksi](screenshots/04_saldo_freelancer.png?v=2) |
