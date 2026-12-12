@@ -13,7 +13,7 @@ import '../widgets/note_dialog.dart';
 import '../widgets/receipt_card.dart';
 import '../widgets/receipt_row.dart';
 import '../widgets/state_view.dart';
-import '../widgets/status_chip.dart';
+import '../widgets/status_pill.dart';
 
 /// Detail pesanan: rincian escrow, riwayat aktivitas, dan aksi sesuai peran.
 class OrderDetailScreen extends StatelessWidget {
@@ -181,7 +181,10 @@ class OrderDetailScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: <Widget>[
-              StatusChip.fromOrderStatus(order.status),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: StatusPill.fromOrderStatus(order.status),
+              ),
               const SizedBox(height: 12),
               Text(order.serviceTitle, style: textTheme.headlineSmall),
               const SizedBox(height: 4),
@@ -211,7 +214,7 @@ class OrderDetailScreen extends StatelessWidget {
                     label: 'Penerimaan freelancer (${100 - persen}%)',
                     value: BusinessRules.formatRupiah(order.freelancerEarning),
                     isTotal: true,
-                    valueColor: AppColors.accent,
+                    valueColor: AppColors.success,
                   ),
                 ],
                 footerNote: order.status.isReleased
@@ -238,6 +241,8 @@ class OrderDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              _RevisionProgressBanner(revisionCount: order.revisionCount),
               if (order.deliveredAt != null) ...<Widget>[
                 const SizedBox(height: 16),
                 _buildDeliverySection(context, order),
@@ -283,7 +288,7 @@ class OrderDetailScreen extends StatelessWidget {
                           const Icon(
                             Icons.star_rounded,
                             size: 18,
-                            color: AppColors.accent,
+                            color: AppColors.warning,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -476,6 +481,62 @@ class OrderDetailScreen extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RevisionProgressBanner extends StatelessWidget {
+  const _RevisionProgressBanner({required this.revisionCount});
+
+  final int revisionCount;
+
+  @override
+  Widget build(BuildContext context) {
+    const maxFree = BusinessRulesConfig.revisiGratis;
+    final freeUsed = revisionCount.clamp(0, maxFree);
+    final progress = freeUsed / maxFree;
+    final paidCount = revisionCount > maxFree ? revisionCount - maxFree : 0;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppColors.border, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Kuota revisi gratis ($freeUsed/$maxFree terpakai)',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                ),
+              ),
+              if (paidCount > 0)
+                StatusPill(
+                  label: '+$paidCount berbayar',
+                  tone: StatusTone.warning,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: AppColors.background,
+              color: paidCount > 0 ? AppColors.warning : AppColors.accent,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -180,12 +180,15 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _submit,
-                child: Text(
-                  _saving
-                      ? 'Menyimpan...'
-                      : (_isEdit ? 'Simpan Perubahan' : 'Simpan Jasa'),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _saving ? null : _submit,
+                  child: Text(
+                    _saving
+                        ? 'Menyimpan...'
+                        : (_isEdit ? 'Simpan Perubahan' : 'Simpan Jasa'),
+                  ),
                 ),
               ),
             ],

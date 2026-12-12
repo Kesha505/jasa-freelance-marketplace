@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/order_model.dart';
 import '../theme/app_theme.dart';
 
 /// Variasi warna semantik untuk [StatusPill] dan [StatusChip].
@@ -18,6 +19,17 @@ class StatusPill extends StatelessWidget {
     required this.label,
     this.tone = StatusTone.neutral,
   });
+
+  /// Membuat [StatusPill] otomatis dari [OrderStatus].
+  factory StatusPill.fromOrderStatus(OrderStatus status) {
+    final tone = switch (status) {
+      OrderStatus.completed || OrderStatus.autoCompleted => StatusTone.success,
+      OrderStatus.revisionRequested => StatusTone.warning,
+      OrderStatus.delivered => StatusTone.accent,
+      OrderStatus.inProgress => StatusTone.neutral,
+    };
+    return StatusPill(label: status.label, tone: tone);
+  }
 
   final String label;
   final StatusTone tone;

@@ -3,10 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
 import '../providers/order_provider.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import 'balance_screen.dart';
 import 'catalog_screen.dart';
+import 'home_screen.dart';
 import 'orders_screen.dart';
+import 'profile_screen.dart';
 
 /// Satu tab pada navigasi bawah.
 class _TabSpec {
@@ -14,7 +17,6 @@ class _TabSpec {
     required this.title,
     required this.label,
     required this.icon,
-    required this.activeIcon,
     required this.page,
     this.reloadsOrders = false,
   });
@@ -22,15 +24,13 @@ class _TabSpec {
   final String title;
   final String label;
   final IconData icon;
-  final IconData activeIcon;
   final Widget page;
 
   /// Muat ulang pesanan (termasuk cek auto-selesai) saat tab dibuka.
   final bool reloadsOrders;
 }
 
-/// Kerangka utama per peran: AppBar identitas + tombol Ganti peran, dan
-/// navigasi bawah (Pembeli: 2 tab, Freelancer: 3 tab).
+/// Kerangka utama per peran dengan navigasi bawah bersih dan tombol Keluar.
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 
@@ -41,50 +41,92 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   int _index = 0;
 
+  void _selectTab(int value, List<_TabSpec> tabs) {
+    setState(() => _index = value);
+    if (tabs[value].reloadsOrders) {
+      // Cek auto-selesai setiap kali daftar pesanan, beranda, atau saldo dibuka.
+      context.read<OrderProvider>().loadOrders(showLoading: false);
+    }
+  }
+
+  Future<void> _openAddService() async {
+    final message = await Navigator.of(context).pushNamed<String>(
+      AppRoutes.serviceForm,
+    );
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   List<_TabSpec> _tabsFor(UserRole role) {
     switch (role) {
       case UserRole.buyer:
-        return const <_TabSpec>[
+        return <_TabSpec>[
           _TabSpec(
+            title: 'Beranda',
+            label: 'Beranda',
+            icon: Icons.home_outlined,
+            reloadsOrders: true,
+            page: HomeScreen(
+              onSeeAllOrders: () => _selectTab(2, _tabsFor(UserRole.buyer)),
+              onAvatarTap: () => _selectTab(3, _tabsFor(UserRole.buyer)),
+            ),
+          ),
+          const _TabSpec(
             title: 'Katalog Jasa',
             label: 'Katalog',
             icon: Icons.storefront_outlined,
-            activeIcon: Icons.storefront,
             page: CatalogScreen(),
           ),
-          _TabSpec(
+          const _TabSpec(
             title: 'Pesanan Saya',
-            label: 'Pesanan Saya',
+            label: 'Pesanan',
             icon: Icons.receipt_long_outlined,
-            activeIcon: Icons.receipt_long,
-            page: OrdersScreen(),
             reloadsOrders: true,
+            page: OrdersScreen(),
+          ),
+          const _TabSpec(
+            title: 'Profil',
+            label: 'Profil',
+            icon: Icons.person_outline,
+            page: ProfileScreen(),
           ),
         ];
       case UserRole.freelancer:
-        return const <_TabSpec>[
+        return <_TabSpec>[
           _TabSpec(
+            title: 'Beranda',
+            label: 'Beranda',
+            icon: Icons.home_outlined,
+            reloadsOrders: true,
+            page: HomeScreen(
+              onSeeAllOrders: () =>
+                  _selectTab(2, _tabsFor(UserRole.freelancer)),
+              onAvatarTap: () =>
+                  Navigator.of(context).pushNamed<void>(AppRoutes.profile),
+            ),
+          ),
+          const _TabSpec(
             title: 'Jasa Saya',
             label: 'Jasa Saya',
             icon: Icons.work_outline,
-            activeIcon: Icons.work,
             page: CatalogScreen(),
           ),
-          _TabSpec(
+          const _TabSpec(
             title: 'Pesanan Masuk',
-            label: 'Pesanan Masuk',
+            label: 'Pesanan',
             icon: Icons.inbox_outlined,
-            activeIcon: Icons.inbox,
-            page: OrdersScreen(),
             reloadsOrders: true,
+            page: OrdersScreen(),
           ),
-          _TabSpec(
+          const _TabSpec(
             title: 'Saldo',
             label: 'Saldo',
             icon: Icons.account_balance_wallet_outlined,
-            activeIcon: Icons.account_balance_wallet,
-            page: BalanceScreen(),
             reloadsOrders: true,
+            page: BalanceScreen(),
           ),
         ];
     }
@@ -107,6 +149,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('Keluar'),
           ),
         ],
@@ -147,7 +190,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         actions: <Widget>[
           IconButton(
             tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_outlined),
             onPressed: _confirmSignOut,
           ),
           const SizedBox(width: 4),
@@ -157,27 +200,123 @@ class _MainShellScreenState extends State<MainShellScreen> {
         index: _index,
         children: <Widget>[for (final t in tabs) t.page],
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+      bottomNavigationBar: _BottomBar(
+        tabs: tabs,
+        currentIndex: _index,
+        onTap: (value) => _selectTab(value, tabs),
+        onAddPressed: role == UserRole.freelancer ? _openAddService : null,
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.tabs,
+    required this.currentIndex,
+    required this.onTap,
+    this.onAddPressed,
+  });
+
+  final List<_TabSpec> tabs;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final VoidCallback? onAddPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 62,
+          child: Row(
+            children: <Widget>[
+              for (var i = 0; i < tabs.length; i++) ...<Widget>[
+                if (onAddPressed != null && i == 2)
+                  _CenterAddButton(onTap: onAddPressed!),
+                Expanded(
+                  child: _BottomBarItem(
+                    label: tabs[i].label,
+                    icon: tabs[i].icon,
+                    selected: i == currentIndex,
+                    onTap: () => onTap(i),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _index,
-          onTap: (value) {
-            setState(() => _index = value);
-            if (tabs[value].reloadsOrders) {
-              // Cek auto-selesai setiap kali daftar pesanan atau saldo dibuka.
-              context.read<OrderProvider>().loadOrders(showLoading: false);
-            }
-          },
-          items: <BottomNavigationBarItem>[
-            for (final t in tabs)
-              BottomNavigationBarItem(
-                icon: Icon(t.icon),
-                activeIcon: Icon(t.activeIcon),
-                label: t.label,
-              ),
-          ],
+      ),
+    );
+  }
+}
+
+class _BottomBarItem extends StatelessWidget {
+  const _BottomBarItem({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.accent : AppColors.textSecondary;
+
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(icon, size: 22, color: color),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 11.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CenterAddButton extends StatelessWidget {
+  const _CenterAddButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Material(
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+          onTap: onTap,
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(Icons.add_outlined, color: AppColors.surface, size: 22),
+          ),
         ),
       ),
     );

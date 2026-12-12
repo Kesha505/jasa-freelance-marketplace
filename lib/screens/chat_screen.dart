@@ -201,9 +201,25 @@ class _ChatScreenState extends State<ChatScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.send,
                   onFieldSubmitted: (_) => chat.isSending ? null : _send(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Tulis pesan...',
                     isDense: true,
+                    fillColor: AppColors.background,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: const BorderSide(
+                        color: AppColors.accent,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                   validator: BusinessRules.validasiPesanChat,
                 ),
@@ -213,7 +229,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 height: 46,
                 child: FilledButton(
                   onPressed: chat.isSending ? null : _send,
-                  child: const Icon(Icons.send, size: 18),
+                  style: FilledButton.styleFrom(
+                    shape: const CircleBorder(),
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(46, 46),
+                  ),
+                  child: const Icon(Icons.send_outlined, size: 18),
                 ),
               ),
             ],
@@ -246,7 +267,7 @@ class _ChatBubble extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: isMine ? AppColors.accent : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
             border: Border.all(
               color: isMine ? AppColors.accent : AppColors.border,
             ),

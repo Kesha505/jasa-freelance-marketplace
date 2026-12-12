@@ -104,20 +104,20 @@ class _RatingFormScreenState extends State<RatingFormScreen> {
                             ? Icons.star_rounded
                             : Icons.star_outline_rounded,
                         size: 36,
-                        color: AppColors.accent,
+                        color: AppColors.warning,
                       ),
                     ),
                 ],
               ),
               if (_ratingMissing)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'Pilih rating 1 sampai 5 bintang.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTheme.bodyFont,
                       fontSize: 12,
-                      color: AppColors.warning,
+                      color: AppColors.danger,
                     ),
                   ),
                 ),
@@ -135,9 +135,12 @@ class _RatingFormScreenState extends State<RatingFormScreen> {
                 validator: BusinessRules.validasiUlasan,
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _submit,
-                child: Text(_saving ? 'Menyimpan...' : 'Kirim Rating'),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _saving ? null : _submit,
+                  child: Text(_saving ? 'Menyimpan...' : 'Kirim Rating'),
+                ),
               ),
             ],
           ),

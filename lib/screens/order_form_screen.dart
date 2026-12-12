@@ -103,25 +103,41 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                     'dilepas ke freelancer setelah Anda menyetujui hasil.',
               ),
               const SizedBox(height: 20),
-              TextFormField(
-                controller: _requirementsController,
-                minLines: 4,
-                maxLines: 8,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan kebutuhan',
-                  hintText: 'Jelaskan hasil yang Anda harapkan',
-                  alignLabelWithHint: true,
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  border: Border.all(color: AppColors.border, width: 1),
                 ),
-                validator: BusinessRules.validasiCatatanKebutuhan,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _submit,
-                child: Text(
-                  _saving
-                      ? 'Memproses...'
-                      : 'Pesan dan Tahan Dana ${BusinessRules.formatRupiah(service.price)}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextFormField(
+                      controller: _requirementsController,
+                      minLines: 4,
+                      maxLines: 8,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Catatan kebutuhan',
+                        hintText: 'Jelaskan hasil yang Anda harapkan',
+                        alignLabelWithHint: true,
+                      ),
+                      validator: BusinessRules.validasiCatatanKebutuhan,
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _saving ? null : _submit,
+                        child: Text(
+                          _saving
+                              ? 'Memproses...'
+                              : 'Pesan dan Tahan Dana ${BusinessRules.formatRupiah(service.price)}',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

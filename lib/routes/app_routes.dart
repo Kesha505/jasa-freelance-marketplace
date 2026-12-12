@@ -6,6 +6,7 @@ import '../screens/chat_screen.dart';
 import '../screens/forgot_password_screen.dart';
 import '../screens/order_detail_screen.dart';
 import '../screens/order_form_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/rating_form_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/reset_password_screen.dart';
@@ -28,6 +29,7 @@ class AppRoutes {
   static const String orderDetail = '/order/detail';
   static const String orderChat = '/order/chat';
   static const String ratingForm = '/order/rating';
+  static const String profile = '/profile';
 
   /// Dipasang ke `MaterialApp.onGenerateRoute`.
   ///
@@ -119,6 +121,11 @@ class AppRoutes {
         return MaterialPageRoute<String>(
           settings: settings,
           builder: (_) => RatingFormScreen(orderId: id),
+        );
+      case profile:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ProfileScreen(showAppBar: true),
         );
     }
     return _errorRoute(settings, 'Halaman tidak ditemukan.');

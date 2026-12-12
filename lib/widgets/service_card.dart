@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/service_model.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
+import 'avatar_initial.dart';
+import 'status_pill.dart';
 
-/// Kartu ringkas satu jasa pada daftar katalog.
+/// Kartu ringkas satu jasa pada daftar katalog atau Jasa Saya.
 ///
 /// Tombol ubah dan hapus hanya tampil bila [onEdit] dan [onDelete] diberikan.
 class ServiceCard extends StatelessWidget {
@@ -37,71 +39,85 @@ class ServiceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                service.category.toUpperCase(),
-                style: AppTheme.sectionLabelStyle,
-              ),
-              const SizedBox(height: 6),
-              Text(service.title, style: textTheme.titleMedium),
-              const SizedBox(height: 2),
-              Text('oleh ${service.freelancerName}', style: textTheme.bodySmall),
-              const SizedBox(height: 12),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    BusinessRules.formatRupiah(service.price),
-                    style: AppTheme.moneyTextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                  AvatarInitial(name: service.freelancerName, size: 42),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        StatusPill(
+                          label: service.category,
+                          tone: StatusTone.accent,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(service.title, style: textTheme.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          service.freelancerName,
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
-                  const Spacer(),
-                  const Icon(
-                    Icons.schedule,
-                    size: 15,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    BusinessRules.formatEstimasiHari(service.estimatedDays),
-                    style: textTheme.bodySmall,
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Text(
+                        BusinessRules.formatRupiah(service.price),
+                        textAlign: TextAlign.right,
+                        style: AppTheme.moneyTextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        BusinessRules.formatEstimasiHari(service.estimatedDays),
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Row(
                 children: <Widget>[
                   const Icon(
-                    Icons.star_rounded,
+                    Icons.star_outline_rounded,
                     size: 16,
-                    color: AppColors.accent,
+                    color: AppColors.warning,
                   ),
                   const SizedBox(width: 4),
-                  Flexible(
+                  Expanded(
                     child: Text(ratingText, style: textTheme.bodySmall),
                   ),
                 ],
               ),
               if (hasActions) ...<Widget>[
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 const Divider(),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
                     if (onEdit != null)
                       TextButton.icon(
                         onPressed: onEdit,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        icon: const Icon(Icons.edit_outlined, size: 17),
                         label: const Text('Ubah'),
                       ),
                     if (onDelete != null)
                       TextButton.icon(
                         onPressed: onDelete,
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.warning,
+                          foregroundColor: AppColors.danger,
                         ),
-                        icon: const Icon(Icons.delete_outline, size: 18),
+                        icon: const Icon(Icons.delete_outline, size: 17),
                         label: const Text('Hapus'),
                       ),
                   ],

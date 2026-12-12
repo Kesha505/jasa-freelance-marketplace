@@ -59,7 +59,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.warning),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('Hapus'),
           ),
         ],
@@ -102,13 +102,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final isFreelancer = context.watch<AppProvider>().isFreelancer;
 
     return Scaffold(
-      floatingActionButton: isFreelancer
-          ? FloatingActionButton.extended(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add),
-              label: const Text('Tambah Jasa'),
-            )
-          : null,
       body: Column(
         children: <Widget>[
           _buildSearchField(),
@@ -131,12 +124,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
         },
         decoration: InputDecoration(
           hintText: 'Cari judul jasa atau nama freelancer',
-          prefixIcon: const Icon(Icons.search, size: 20),
+          prefixIcon: const Icon(Icons.search_outlined, size: 20),
           suffixIcon: _searchController.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Hapus pencarian',
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const Icon(Icons.close_outlined, size: 18),
                   onPressed: () {
                     _searchController.clear();
                     setState(() {});
@@ -172,7 +165,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               showCheckmark: false,
               onSelected: (_) => provider.selectCategory(category),
               backgroundColor: AppColors.surface,
-              selectedColor: AppColors.accent,
+              selectedColor: AppColors.accentSoft,
               side: BorderSide(
                 color: selected ? AppColors.accent : AppColors.border,
               ),
@@ -183,7 +176,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 fontFamily: AppTheme.bodyFont,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: selected ? AppColors.surface : AppColors.textPrimary,
+                color: selected ? AppColors.accent : AppColors.textPrimary,
               ),
             ),
           );
@@ -247,8 +240,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       onRefresh: provider.loadServices,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        // Ruang ekstra di bawah agar FAB tidak menutupi kartu terakhir.
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         itemCount: provider.services.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {

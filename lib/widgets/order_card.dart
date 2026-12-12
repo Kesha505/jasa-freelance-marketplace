@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/order_model.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
-import 'status_chip.dart';
+import 'avatar_initial.dart';
+import 'status_pill.dart';
 
-/// Kartu ringkas satu pesanan pada tab Pesanan.
+/// Kartu ringkas satu pesanan pada daftar Pesanan.
 class OrderCard extends StatelessWidget {
   const OrderCard({super.key, required this.order, required this.onTap});
 
@@ -29,45 +30,47 @@ class OrderCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
+                  AvatarInitial(name: order.freelancerName, size: 42),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'PESANAN #${order.id}',
-                      style: AppTheme.sectionLabelStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(order.serviceTitle, style: textTheme.titleSmall),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Pesanan #${order.id} • ${order.buyerName} \u2192 ${order.freelancerName}',
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
-                  StatusChip.fromOrderStatus(order.status),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(order.serviceTitle, style: textTheme.titleMedium),
-              const SizedBox(height: 2),
-              Text(
-                '${order.buyerName} \u2192 ${order.freelancerName}',
-                style: textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Text(
-                    BusinessRules.formatRupiah(order.basePrice),
-                    style: AppTheme.moneyTextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    BusinessRules.formatTanggal(order.createdAt),
-                    style: textTheme.bodySmall,
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Text(
+                        BusinessRules.formatRupiah(order.basePrice),
+                        textAlign: TextAlign.right,
+                        style: AppTheme.moneyTextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      StatusPill.fromOrderStatus(order.status),
+                    ],
                   ),
                 ],
               ),
               if (showDeadline) ...<Widget>[
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
-                  'Selesai otomatis ${BusinessRules.formatTanggalWaktu(BusinessRules.hitungBatasAutoSelesai(deliveredAt))}',
-                  style: textTheme.bodySmall,
+                  'Batas selesai otomatis: '
+                  '${BusinessRules.formatTanggalWaktu(BusinessRules.hitungBatasAutoSelesai(deliveredAt))}',
+                  style: textTheme.bodySmall?.copyWith(color: AppColors.accent),
                 ),
               ],
             ],

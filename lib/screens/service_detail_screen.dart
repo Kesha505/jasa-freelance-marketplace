@@ -7,9 +7,12 @@ import '../providers/service_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatar_initial.dart';
 import '../widgets/receipt_card.dart';
 import '../widgets/receipt_row.dart';
+import '../widgets/section_header.dart';
 import '../widgets/state_view.dart';
+import '../widgets/status_pill.dart';
 
 /// Detail satu jasa: info lengkap, ulasan, dan tombol Pesan Jasa.
 class ServiceDetailScreen extends StatefulWidget {
@@ -67,7 +70,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               child: StateView.empty(
                 title: 'Jasa tidak ditemukan',
                 message: 'Jasa ini mungkin sudah dihapus.',
-                icon: Icons.search_off,
+                icon: Icons.search_off_outlined,
               ),
             );
           }
@@ -89,37 +92,65 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: <Widget>[
-              Text(
-                service.category.toUpperCase(),
-                style: AppTheme.sectionLabelStyle,
-              ),
-              const SizedBox(height: 8),
-              Text(service.title, style: textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text('oleh ${service.freelancerName}', style: textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: AppColors.accent,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    BusinessRules.ringkasRating(ratings),
-                    style: textTheme.bodyMedium,
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  border: Border.all(color: AppColors.border, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        AvatarInitial(name: service.freelancerName, size: 46),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                service.freelancerName,
+                                style: textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.star_outline_rounded,
+                                    size: 16,
+                                    color: AppColors.warning,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    BusinessRules.ringkasRating(ratings),
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        StatusPill(
+                          label: service.category,
+                          tone: StatusTone.accent,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(service.title, style: textTheme.headlineSmall),
+                    const SizedBox(height: 10),
+                    Text(
+                      service.description.isEmpty
+                          ? 'Belum ada deskripsi layanan.'
+                          : service.description,
+                      style: textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              Text(
-                service.description.isEmpty
-                    ? 'Belum ada deskripsi.'
-                    : service.description,
-                style: textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 20),
               ReceiptCard(
                 sectionTitle: 'Rincian jasa',
                 rows: <ReceiptRow>[
@@ -137,19 +168,16 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     'Dana ditahan di rekening penampungan hingga hasil disetujui pembeli.',
               ),
               const SizedBox(height: 24),
-              Text(
-                'ULASAN (${detail.reviews.length})',
-                style: AppTheme.sectionLabelStyle,
-              ),
-              const SizedBox(height: 10),
+              SectionHeader(title: 'Ulasan (${detail.reviews.length})'),
+              const SizedBox(height: 12),
               if (detail.reviews.isEmpty)
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                    border: Border.all(color: AppColors.border, width: 1),
                   ),
                   child: Text(
                     'Belum ada ulasan untuk jasa ini.',
@@ -174,15 +202,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: isBuyer
-                ? FilledButton(
-                    onPressed: () => Navigator.of(context).pushNamed<void>(
-                      AppRoutes.orderForm,
-                      arguments: service,
+                ? SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pushNamed<void>(
+                        AppRoutes.orderForm,
+                        arguments: service,
+                      ),
+                      child: const Text('Pesan Jasa'),
                     ),
-                    child: const Text('Pesan Jasa'),
                   )
                 : Text(
-                    'Beralih ke peran Pembeli untuk memesan jasa ini.',
+                    'Keluar dan masuk sebagai Pembeli untuk memesan jasa ini.',
                     style: textTheme.bodySmall,
                     textAlign: TextAlign.center,
                   ),
@@ -203,46 +234,55 @@ class _ReviewTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(review.buyerName, style: textTheme.titleSmall),
-              ),
-              Text(
-                BusinessRules.formatTanggal(review.createdAt),
-                style: textTheme.bodySmall,
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: <Widget>[
-              for (var i = 1; i <= BusinessRulesConfig.ratingMaksimum; i++)
-                Icon(
-                  i <= review.rating
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  size: 16,
-                  color: AppColors.accent,
+          AvatarInitial(name: review.buyerName, size: 38),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(review.buyerName, style: textTheme.titleSmall),
+                    ),
+                    Text(
+                      BusinessRules.formatTanggal(review.createdAt),
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-              const SizedBox(width: 6),
-              Text(
-                BusinessRules.formatRating(review.rating.toDouble()),
-                style: textTheme.bodySmall,
-              ),
-            ],
+                const SizedBox(height: 4),
+                Row(
+                  children: <Widget>[
+                    for (var i = 1; i <= BusinessRulesConfig.ratingMaksimum; i++)
+                      Icon(
+                        i <= review.rating
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        size: 16,
+                        color: AppColors.warning,
+                      ),
+                    const SizedBox(width: 6),
+                    Text(
+                      BusinessRules.formatRating(review.rating.toDouble()),
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(review.comment, style: textTheme.bodyMedium),
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(review.comment, style: textTheme.bodyMedium),
         ],
       ),
     );
