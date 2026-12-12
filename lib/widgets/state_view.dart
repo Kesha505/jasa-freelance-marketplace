@@ -89,12 +89,12 @@ class StateView extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
           border: Border.all(
-            color: isError ? AppColors.warning : AppColors.border,
+            color: isError ? AppColors.danger : AppColors.border,
             width: 1,
           ),
         ),
@@ -116,7 +116,7 @@ class StateView extends StatelessWidget {
               Icon(
                 icon,
                 size: 22,
-                color: isError ? AppColors.warning : AppColors.textSecondary,
+                color: isError ? AppColors.danger : AppColors.textSecondary,
               ),
               const SizedBox(height: 10),
             ],

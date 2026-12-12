@@ -3,17 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import '../models/service_model.dart';
 import '../screens/auth_gate.dart';
 import '../screens/chat_screen.dart';
+import '../screens/forgot_password_screen.dart';
 import '../screens/order_detail_screen.dart';
 import '../screens/order_form_screen.dart';
 import '../screens/rating_form_screen.dart';
+import '../screens/register_screen.dart';
+import '../screens/reset_password_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/service_form_screen.dart';
+import '../screens/verify_code_screen.dart';
 
 /// Nama rute dan pabrik rute bernama untuk seluruh aplikasi.
 class AppRoutes {
   AppRoutes._();
 
   static const String home = '/';
+  static const String register = '/auth/register';
+  static const String forgotPassword = '/auth/forgot-password';
+  static const String verifyCode = '/auth/verify-code';
+  static const String resetPassword = '/auth/reset-password';
   static const String serviceDetail = '/service/detail';
   static const String serviceForm = '/service/form';
   static const String orderForm = '/order/form';
@@ -31,6 +39,34 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AuthGate(),
+        );
+      case register:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RegisterScreen(),
+        );
+      case forgotPassword:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ForgotPasswordScreen(),
+        );
+      case verifyCode:
+        final args = settings.arguments;
+        if (args is! VerifyCodeArgs) {
+          return _errorRoute(settings, 'Data verifikasi tidak valid.');
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => VerifyCodeScreen(args: args),
+        );
+      case resetPassword:
+        final email = settings.arguments;
+        if (email is! String) {
+          return _errorRoute(settings, 'Email tidak valid.');
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ResetPasswordScreen(email: email),
         );
       case serviceDetail:
         final id = settings.arguments;

@@ -98,7 +98,7 @@ class _SummaryCard extends StatelessWidget {
           Text(
             BusinessRules.formatRupiah(available),
             style: const TextStyle(
-              fontFamily: AppTheme.headingFont,
+              fontFamily: AppTheme.bodyFont,
               fontSize: 30,
               fontWeight: FontWeight.w700,
               color: AppColors.accent,

@@ -2,15 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/order_model.dart';
 import '../theme/app_theme.dart';
+import 'status_pill.dart';
 
-/// Jenis penekanan warna titik pada [StatusChip].
-enum StatusTone {
-  accent,
-  warning,
-  neutral,
-}
+export 'status_pill.dart' show StatusTone;
 
-/// Penanda status minimalis berupa titik berwarna kecil dan teks tegas.
+/// Penanda status pesanan minimalis dengan titik berwarna dan teks tegas.
 class StatusChip extends StatelessWidget {
   const StatusChip({
     super.key,
@@ -22,9 +18,10 @@ class StatusChip extends StatelessWidget {
   /// Membuat [StatusChip] otomatis dari [OrderStatus].
   factory StatusChip.fromOrderStatus(OrderStatus status) {
     final tone = switch (status) {
-      OrderStatus.completed || OrderStatus.autoCompleted => StatusTone.accent,
+      OrderStatus.completed || OrderStatus.autoCompleted => StatusTone.success,
       OrderStatus.revisionRequested => StatusTone.warning,
-      OrderStatus.inProgress || OrderStatus.delivered => StatusTone.neutral,
+      OrderStatus.delivered => StatusTone.accent,
+      OrderStatus.inProgress => StatusTone.neutral,
     };
     return StatusChip(label: status.label, tone: tone);
   }
@@ -33,35 +30,41 @@ class StatusChip extends StatelessWidget {
   final StatusTone tone;
   final bool outlined;
 
-  Color get _dotColor {
-    return switch (tone) {
-      StatusTone.accent => AppColors.accent,
-      StatusTone.warning => AppColors.warning,
-      StatusTone.neutral => AppColors.textSecondary,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
+    final (fg, bg) = switch (tone) {
+      StatusTone.accent => (AppColors.accent, AppColors.accentSoft),
+      StatusTone.success => (
+          AppColors.success,
+          AppColors.success.withValues(alpha: 0.10),
+        ),
+      StatusTone.warning => (
+          AppColors.warning,
+          AppColors.warning.withValues(alpha: 0.10),
+        ),
+      StatusTone.danger => (
+          AppColors.danger,
+          AppColors.danger.withValues(alpha: 0.10),
+        ),
+      StatusTone.neutral => (AppColors.textSecondary, AppColors.background),
+    };
+
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(
-            color: _dotColor,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
         ),
         const SizedBox(width: 7),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTheme.bodyFont,
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: fg,
           ),
         ),
       ],
@@ -74,7 +77,7 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: bg,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         border: Border.all(color: AppColors.border, width: 1),
       ),
@@ -82,4 +85,3 @@ class StatusChip extends StatelessWidget {
     );
   }
 }
-

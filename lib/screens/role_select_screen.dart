@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
 import '../providers/session.dart';
+import '../routes/app_routes.dart';
 import '../services/auth_rules.dart';
 import '../services/business_rules.dart';
 import '../theme/app_theme.dart';
+import '../widgets/auth_header.dart';
 
 /// Layar masuk: memilih peran Pembeli atau Freelancer.
 class RoleSelectScreen extends StatefulWidget {
@@ -59,71 +61,94 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
     final app = context.read<AppProvider>();
 
     setState(() => _submitting = true);
-    // Muat ulang seluruh data untuk pengguna baru sebelum layar utama tampil.
     applySession(context, _role, name);
     await app.signIn(_role, name);
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final isBuyer = _role == UserRole.buyer;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
+            constraints: const BoxConstraints(maxWidth: 460),
             child: Form(
               key: _formKey,
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: <Widget>[
-                  Text('FREELANCER ID', style: AppTheme.sectionLabelStyle),
-                  const SizedBox(height: 8),
-                  Text('Masuk ke Freelancer ID', style: textTheme.displaySmall),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Platform pemesanan jasa freelance dengan dana aman, '
-                    'ditahan hingga pekerjaan disetujui.',
-                    style: textTheme.bodyMedium,
+                  const SizedBox(height: 12),
+                  const AuthHeader(
+                    title: 'Masuk ke Freelancer ID',
+                    subtitle:
+                        'Platform pemesanan jasa freelance dengan dana aman, '
+                        'ditahan hingga pekerjaan disetujui.',
                   ),
                   const SizedBox(height: 24),
-                  _RoleOption(
-                    title: 'Pembeli',
-                    subtitle:
-                        'Temukan jasa, pesan, setujui hasil, dan beri ulasan.',
-                    icon: Icons.shopping_bag_outlined,
-                    selected: isBuyer,
-                    onTap: () => _selectRole(UserRole.buyer),
+                  RoleSegmentedControl(
+                    selected: _role,
+                    onChanged: _selectRole,
                   ),
                   const SizedBox(height: 10),
-                  _RoleOption(
-                    title: 'Freelancer',
-                    subtitle:
-                        'Kelola layanan, terima pesanan, kirim hasil, dan '
-                        'pantau saldo.',
-                    icon: Icons.work_outline,
-                    selected: !isBuyer,
-                    onTap: () => _selectRole(UserRole.freelancer),
+                  Text(
+                    isBuyer
+                        ? 'Temukan jasa, pesan, setujui hasil, dan beri ulasan.'
+                        : 'Kelola layanan, terima pesanan, kirim hasil, dan '
+                            'pantau saldo.',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 24),
-                  if (isBuyer)
-                    TextFormField(
-                      controller: _nameController,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.done,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama lengkap',
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                      border: Border.all(color: AppColors.border, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (isBuyer)
+                          TextFormField(
+                            controller: _nameController,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) =>
+                                _submitting ? null : _submit(),
+                            decoration: const InputDecoration(
+                              labelText: 'Nama lengkap',
+                            ),
+                            validator: BusinessRules.validasiNamaPembeli,
+                          )
+                        else
+                          ..._buildFreelancerFields(),
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: _submitting ? null : _submit,
+                            child: Text(_submitting ? 'Memproses...' : 'Masuk'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        'Belum punya akun?',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      validator: BusinessRules.validasiNamaPembeli,
-                    )
-                  else
-                    ..._buildFreelancerSection(),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _submitting ? null : _submit,
-                    child: Text(_submitting ? 'Memproses...' : 'Masuk'),
+                      TextButton(
+                        onPressed: () => Navigator.of(context)
+                            .pushNamed<void>(AppRoutes.register),
+                        child: const Text('Daftar'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -134,7 +159,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
     );
   }
 
-  List<Widget> _buildFreelancerSection() {
+  List<Widget> _buildFreelancerFields() {
     return <Widget>[
       Text('PILIH FREELANCER', style: AppTheme.sectionLabelStyle),
       const SizedBox(height: 10),
@@ -161,7 +186,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
             style: TextStyle(
               fontFamily: AppTheme.bodyFont,
               fontSize: 12,
-              color: AppColors.warning,
+              color: AppColors.danger,
             ),
           ),
         ),
@@ -198,70 +223,21 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
           return null;
         },
       ),
-    ];
-  }
-}
-
-class _RoleOption extends StatelessWidget {
-  const _RoleOption({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-            border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
-              width: selected ? 1.5 : 1,
-            ),
+      const SizedBox(height: 6),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          onPressed: () =>
+              Navigator.of(context).pushNamed<void>(AppRoutes.forgotPassword),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: Row(
-            children: <Widget>[
-              Icon(
-                icon,
-                color: selected ? AppColors.accent : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(title, style: textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: textTheme.bodySmall),
-                  ],
-                ),
-              ),
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                size: 20,
-                color: selected ? AppColors.accent : AppColors.textSecondary,
-              ),
-            ],
-          ),
+          child: const Text('Lupa kata sandi?'),
         ),
       ),
-    );
+    ];
   }
 }
 
@@ -283,9 +259,11 @@ class _NameChip extends StatelessWidget {
       selected: selected,
       showCheckmark: false,
       onSelected: (_) => onSelected(),
-      backgroundColor: AppColors.surface,
-      selectedColor: AppColors.accent,
-      side: BorderSide(color: selected ? AppColors.accent : AppColors.border),
+      backgroundColor: AppColors.background,
+      selectedColor: AppColors.accentSoft,
+      side: BorderSide(
+        color: selected ? AppColors.accent : AppColors.border,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
       ),
@@ -293,7 +271,7 @@ class _NameChip extends StatelessWidget {
         fontFamily: AppTheme.bodyFont,
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: selected ? AppColors.surface : AppColors.textPrimary,
+        color: selected ? AppColors.accent : AppColors.textPrimary,
       ),
     );
   }

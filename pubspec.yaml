@@ -82,13 +82,6 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces_72pt-Regular.ttf
-        - asset: assets/fonts/Fraunces_72pt-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Fraunces_72pt-Bold.ttf
-          weight: 700
     - family: DM Sans
       fonts:
         - asset: assets/fonts/DMSans-Regular.ttf

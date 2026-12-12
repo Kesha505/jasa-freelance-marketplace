@@ -21,8 +21,7 @@ class ReceiptRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedValueColor =
-        valueColor ?? (isTotal ? AppColors.textPrimary : AppColors.textPrimary);
+    final resolvedValueColor = valueColor ?? AppColors.textPrimary;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: isTotal ? 6 : 4),
